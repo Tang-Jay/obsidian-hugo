@@ -4,19 +4,22 @@
 
 [从插件市场安装](https://community.obsidian.md/plugins/hugo-local-links) · [下载最新版本](https://github.com/Tang-Jay/obsidian-hugo/releases/latest) · [查看英文版](README.md)
 
+<p align="center">
+  <strong>同一篇文章</strong><br>
+  <a href="assets/obsidian-hugo-cover.png"><img src="assets/obsidian-hugo-cover.png" width="480" alt="《初遇本站架构》的原稿、正文链接和发布网页"></a>
+</p>
+
 <table width="100%">
   <thead>
     <tr>
-      <th width="33.33%" align="center">同一篇文章</th>
-      <th width="33.33%" align="center">两种地址</th>
-      <th width="33.33%" align="center">一个链接</th>
+      <th width="50%" align="center">两种地址</th>
+      <th width="50%" align="center">一个链接</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-cover.png"><img src="assets/obsidian-hugo-cover.png" width="100%" alt="《初遇本站架构》的原稿、正文链接和发布网页"></a></td>
-      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-compare.png"><img src="assets/obsidian-hugo-compare.png" width="100%" alt="启用前，网页地址和本地原稿路径不同"></a></td>
-      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-enabled.png"><img src="assets/obsidian-hugo-enabled.png" width="100%" alt="启用后，笔记里的网页链接可以直接打开《初遇本站架构》的原稿"></a></td>
+      <td width="50%" align="center" valign="top"><a href="assets/obsidian-hugo-compare.png"><img src="assets/obsidian-hugo-compare.png" width="100%" alt="启用前，网页地址和本地原稿路径不同"></a></td>
+      <td width="50%" align="center" valign="top"><a href="assets/obsidian-hugo-enabled.png"><img src="assets/obsidian-hugo-enabled.png" width="100%" alt="启用后，笔记里的网页链接可以直接打开《初遇本站架构》的原稿"></a></td>
     </tr>
   </tbody>
 </table>

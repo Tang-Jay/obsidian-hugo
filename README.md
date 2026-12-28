@@ -4,19 +4,22 @@ Click a Hugo link in Obsidian to edit the original Markdown file. On your site, 
 
 [Install](https://community.obsidian.md/plugins/hugo-local-links) · [Releases](https://github.com/Tang-Jay/obsidian-hugo/releases/latest) · [Read in Simplified Chinese](README.zh-CN.md)
 
+<p align="center">
+  <strong>One article</strong><br>
+  <a href="assets/obsidian-hugo-cover.png"><img src="assets/obsidian-hugo-cover.png" width="480" alt="The source file, the link in the note and the published article side by side"></a>
+</p>
+
 <table width="100%">
   <thead>
     <tr>
-      <th width="33.33%" align="center">One article</th>
-      <th width="33.33%" align="center">Two paths</th>
-      <th width="33.33%" align="center">One link</th>
+      <th width="50%" align="center">Two paths</th>
+      <th width="50%" align="center">One link</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-cover.png"><img src="assets/obsidian-hugo-cover.png" width="100%" alt="The source file, the link in the note and the published article side by side"></a></td>
-      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-compare.png"><img src="assets/obsidian-hugo-compare.png" width="100%" alt="Before enabling the plugin, the Hugo URL and the local Markdown path differ"></a></td>
-      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-enabled.png"><img src="assets/obsidian-hugo-enabled.png" width="100%" alt="With the plugin, the published URL opens the source note in Obsidian"></a></td>
+      <td width="50%" align="center" valign="top"><a href="assets/obsidian-hugo-compare.png"><img src="assets/obsidian-hugo-compare.png" width="100%" alt="Before enabling the plugin, the Hugo URL and the local Markdown path differ"></a></td>
+      <td width="50%" align="center" valign="top"><a href="assets/obsidian-hugo-enabled.png"><img src="assets/obsidian-hugo-enabled.png" width="100%" alt="With the plugin, the published URL opens the source note in Obsidian"></a></td>
     </tr>
   </tbody>
 </table>

@@ -5,24 +5,41 @@ const { readFileSync } = require("node:fs");
 const { runInNewContext } = require("node:vm");
 
 const csv = "path,title,permalink\ncontent/a.md,Title,https://example.org/a/";
-function fixture() {
+function fixture(execFile) {
   const notices = [], writes = [], modals = [];
   const stubs = {
     Plugin: class {}, PluginSettingTab: class {}, TFile: class {},
     Notice: class { constructor(text) { notices.push(text); } },
+    Modal: class {
+      constructor() {
+        this.titleEl = { setText: title => { this.title = title; } };
+        this.contentEl = { createEl() {} };
+      }
+      open() { modals.push(this); }
+      close() { this.closed = true; this.onClose(); }
+    },
+    Setting: class {
+      constructor() { this.controlEl = { createEl() {} }; }
+      addButton() {}
+    },
     FuzzySuggestModal: class { setPlaceholder() {} open() { modals.push(this); } }
   };
   const mod = {};
   runInNewContext(readFileSync(require.resolve("../src/main"), "utf8"), {
-    module: mod, clearTimeout, console: { error() {} },
-    require: id => id === "obsidian" ? stubs : id === "./routes" ? require("../src/routes") : require(id)
+    module: mod, clearTimeout, process, console: { error() {} },
+    require: id => {
+      if (id === "obsidian") return stubs;
+      if (id === "child_process" && execFile) return { execFile };
+      return id === "./routes" ? require("../src/routes") : require(id);
+    }
   });
   const p = new mod.exports();
   p.app = { vault: { getAbstractFileByPath: path => path === "content/a.md" ? new stubs.TFile() : null } };
   p.hugoPath = "hugo";
+  p.root = __dirname;
   p.data = { otherSetting: true };
   p.saveData = async data => writes.push(data);
-  p.listPages = async () => csv;
+  if (!execFile) p.listPages = async () => csv;
   return { p, notices, writes, modals };
 }
 
@@ -84,6 +101,67 @@ test("unload during Hugo execution does not save or notify", async () => {
   p.onunload();
   await pending;
   assert.equal(notices.length + writes.length, 0);
+});
+
+function failWith(code) {
+  return (file, args, options, done) => {
+    queueMicrotask(() => done(Object.assign(new Error("spawn " + file + " " + code), { code }), "", ""));
+  };
+}
+
+test("missing Hugo prompts once per outage, retains cached routes and recovers", async () => {
+  let missing = false;
+  const { p, notices, modals, writes } = fixture((...args) => {
+    if (missing) return failWith("ENOENT")(...args);
+    queueMicrotask(() => args[3](null, csv, ""));
+  });
+  await p.refresh();
+  missing = true;
+  await p.refresh(false, "/missing/hugo");
+  assert.equal(modals[0].title, "未检测到 Hugo");
+  assert.match(p.lastError, /missing\/hugo/);
+  modals[0].close();
+  await p.refresh(false);
+  await p.refresh(false);
+  assert.equal(modals.length, 1);
+  assert.equal(notices.length, 0);
+  assert.equal(p.hugoPath, "hugo");
+  assert.equal(p.resolve("/a").path, "content/a.md");
+  assert.equal(writes.length, 1);
+  await p.refresh(true);
+  assert.equal(modals.length, 1);
+  assert.match(notices[0], /找不到 Hugo/);
+  missing = false;
+  await p.refresh();
+  assert.equal(p.lastError, null);
+  missing = true;
+  await p.refresh();
+  assert.equal(modals.length, 2);
+  missing = false;
+  await p.refresh();
+  assert.equal(modals[1].closed, true);
+});
+
+test("insert without an index shows one setup dialog, unload closes it", async () => {
+  const { p, notices, modals } = fixture(failWith("ENOENT"));
+  await p.insertLink({ getSelection: () => "", getCursor: () => ({}), listSelections: () => [{}] }, {});
+  assert.equal(modals.length, 1);
+  assert.equal(notices.length, 0);
+  p.onunload();
+  assert.equal(modals[0].closed, true);
+});
+
+test("permission, project, working directory and cache errors keep the normal error flow", async () => {
+  for (const code of ["EACCES", 1, "ENOENT", "save"]) {
+    const { p, notices, modals } = fixture(code === "save" ? undefined : failWith(code));
+    if (code === "ENOENT") p.root = __dirname + "/missing-vault";
+    if (code === "save") p.saveData = async () => { throw Object.assign(new Error("disk error"), { code: "ENOENT" }); };
+    await p.refresh();
+    assert.equal(modals.length, 0);
+    assert.equal(notices.length, 1);
+    assert.match(notices[0], /刷新失败/);
+    assert.ok(p.lastError);
+  }
 });
 
 test("insert only after a choice, and reject a changed selection or missing target", async () => {

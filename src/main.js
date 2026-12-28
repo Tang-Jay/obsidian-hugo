@@ -1,9 +1,11 @@
 "use strict";
 
-const { Plugin, PluginSettingTab, Setting, Notice, TFile, MarkdownView, FuzzySuggestModal, addIcon, removeIcon } = require("obsidian");
+const { Plugin, PluginSettingTab, Setting, Notice, Modal, TFile, MarkdownView, FuzzySuggestModal, addIcon, removeIcon } = require("obsidian");
 const { execFile } = require("child_process");
 const { existsSync } = require("fs");
 const { buildIndex, resolveRoute, formatLink } = require("./routes");
+
+class HugoNotFoundError extends Error {}
 
 const ribbonIcon = "hugo-local-links-note";
 const ribbonDrawing = `
@@ -90,6 +92,7 @@ module.exports = class HugoLocalLinks extends Plugin {
     if (this.stopped) return;
     const pages = (this.data.index?.pages || []).filter((page) => this.resolve(page.href)?.path === page.path);
     if (!pages.length) {
+      if (this.missingHugoPath) return this.showHugoHelp();
       new Notice("没有可插入的文章，请检查 Hugo Local Links 设置并刷新网址映射。");
       return;
     }
@@ -160,10 +163,42 @@ module.exports = class HugoLocalLinks extends Plugin {
         env: { ...process.env, NO_COLOR: "1" }
       }, (error, stdout, stderr) => {
         this.child = null;
-        if (error) reject(new Error(stderr.trim() || error.message));
+        // ENOENT can also mean that the process working directory disappeared.
+        if (error?.code === "ENOENT" && existsSync(this.root)) {
+          reject(new HugoNotFoundError(`找不到 Hugo 程序「${hugoPath}」。请安装 Hugo 或检查程序路径。`));
+        } else if (error) reject(new Error(stderr.trim() || error.message));
         else resolve(stdout);
       });
     });
+  }
+
+  showHugoHelp() {
+    if (this.stopped || this.hugoHelp) return;
+    const modal = new Modal(this.app);
+    this.hugoHelp = modal;
+    modal.onClose = () => { this.hugoHelp = null; };
+    modal.titleEl.setText("未检测到 Hugo");
+    const el = modal.contentEl;
+    el.createEl("p", { text: "Hugo Local Links 需要 Hugo 才能建立网页地址与本地笔记的映射。" });
+    el.createEl("p", { text: "尚未安装？点击「安装 Hugo」查看官方安装指南。" });
+    el.createEl("p", { text: "已经安装？在插件设置中填写 Hugo 可执行文件的完整路径，再点「保存并刷新」。" });
+    el.createEl("p", { cls: "setting-item-description", text: "当前程序路径为 " + this.missingHugoPath });
+    const actions = new Setting(el);
+    actions.controlEl.createEl("a", {
+      text: "安装 Hugo", href: "https://gohugo.io/installation/", cls: "external-link",
+      attr: { target: "_blank", rel: "noopener noreferrer" }
+    });
+    actions.addButton((button) => button.setButtonText("打开插件设置").setCta().onClick(() => {
+      modal.close();
+      const settings = this.app.setting;
+      if (!settings?.open || !settings.openTabById) {
+        new Notice("请前往「设置 → Hugo Local Links」填写 Hugo 程序路径。");
+        return;
+      }
+      if (!settings.isOpen) settings.open();
+      settings.openTabById(this.manifest.id);
+    }));
+    modal.open();
   }
 
   refresh(notify = false, requestedPath) {
@@ -185,6 +220,7 @@ module.exports = class HugoLocalLinks extends Plugin {
 
   async runRefresh() {
     const previousError = this.lastError;
+    const previouslyMissing = this.missingHugoPath;
     try {
       do {
         this.refreshAgain = false;
@@ -206,15 +242,23 @@ module.exports = class HugoLocalLinks extends Plugin {
           }
           this.lastChecked = new Date();
           this.lastError = null;
+          this.missingHugoPath = null;
         } catch (error) {
           if (this.stopped) return;
           this.lastError = error.message || String(error);
-          if (!this.refreshAgain && (this.notifyRefresh || previousError !== this.lastError)) {
+          this.missingHugoPath = error instanceof HugoNotFoundError ? hugoPath : null;
+          if (!this.missingHugoPath && !this.refreshAgain && (this.notifyRefresh || previousError !== this.lastError)) {
             console.error("[hugo-local-links] 映射更新失败", error);
           }
         }
       } while (this.refreshAgain && !this.stopped);
       if (this.stopped) return;
+      if (this.missingHugoPath) {
+        if (!previouslyMissing) this.showHugoHelp();
+        else if (this.notifyRefresh && !this.hugoHelp) new Notice(this.lastError, 8000);
+        return;
+      }
+      this.hugoHelp?.close();
       if (this.lastError) {
         if (this.notifyRefresh || previousError !== this.lastError) {
           new Notice("Hugo Local Links：刷新失败，已保留原设置和映射。请在插件设置中查看原因。", 8000);
@@ -232,6 +276,7 @@ module.exports = class HugoLocalLinks extends Plugin {
 
   onunload() {
     this.stopped = true;
+    this.hugoHelp?.close();
     clearTimeout(this.timer);
     this.child?.kill();
   }

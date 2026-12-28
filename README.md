@@ -4,6 +4,12 @@ Click a Hugo permalink in Obsidian to open the Markdown file behind it. Suppose 
 
 [Download the latest release](https://github.com/Tang-Jay/obsidian-hugo/releases/latest) · [Read in Simplified Chinese](README.zh-CN.md)
 
+| Overview | Before | After |
+| :---: | :---: | :---: |
+| [![The source note, the link in Obsidian and the published page side by side](assets/obsidian-hugo-cover.png)](assets/obsidian-hugo-cover.png) | [![The published URL /cn/2022/06/17/glimpse/ differs from the source path content/cn/2022-06-17-glimpse.md](assets/obsidian-hugo-compare.png)](assets/obsidian-hugo-compare.png) | [![The same permalink opens the Markdown source in Obsidian and the published article in a browser](assets/obsidian-hugo-enabled.png)](assets/obsidian-hugo-enabled.png) |
+
+The illustrations use the former name **obsidian-hugo**. Find the plugin in the community directory as [Hugo Local Links](https://community.obsidian.md/plugins/hugo-local-links).
+
 ## Installation
 
 1. Install Hugo and open your **Hugo project root** as a vault in Obsidian Desktop 1.5.0 or later. Run `hugo list all` from that directory. For an article you want to open, check that the same row contains its permalink and a Markdown path under `content/`.
@@ -36,6 +42,7 @@ Click this icon in the left ribbon to refresh immediately. The notice shows how 
 
 ## If a link does not open
 
+- **Hugo cannot be found.** In 1.2.1, the setup dialog links to the [Hugo installation guide](https://gohugo.io/installation/) and the plugin settings. If Hugo is already installed, enter the full path to the executable and save to refresh. Repeated automatic refreshes keep using your last successful map without reopening the dialog.
 - **Refresh fails.** Run `hugo list all` from the vault root. If it succeeds in your terminal, enter the full path to the Hugo executable in the plugin’s path field and press the button below it. Version 1.2.0 saves the path after a successful refresh. If the refresh fails, the previous path and map remain available.
 - **Only one URL fails.** Find that permalink in the command output and confirm its source file exists in the vault. If two files share the URL, give them distinct permalinks and refresh. The plugin lists those conflicts in its settings and skips them until resolved.
 - **A link points to an image, an external site, or a generated category page.** Local navigation applies to URLs with a matching Markdown source under `content/`. Other links keep their usual behavior.

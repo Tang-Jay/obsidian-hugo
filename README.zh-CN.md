@@ -4,6 +4,12 @@
 
 [下载最新版本](https://github.com/Tang-Jay/obsidian-hugo/releases/latest) · [查看英文版](README.md)
 
+| 功能总览 | 启用前 | 启用后 |
+| :---: | :---: | :---: |
+| [![并排展示《初遇本站架构》的本地原稿、正文链接和发布网页](assets/obsidian-hugo-cover.png)](assets/obsidian-hugo-cover.png) | [![《初遇本站架构》的网页地址与库内原稿路径不同](assets/obsidian-hugo-compare.png)](assets/obsidian-hugo-compare.png) | [![同一条链接在笔记库中打开原稿，在浏览器中打开发布网页](assets/obsidian-hugo-enabled.png)](assets/obsidian-hugo-enabled.png) |
+
+图中沿用插件旧名。[在社区插件市场查看当前名称和安装入口](https://community.obsidian.md/plugins/hugo-local-links)。
+
 ## 安装与更新
 
 1. 在电脑上安装建站程序，把**网站项目的根目录**作为笔记库打开。插件支持 1.5.0 及以上的桌面版。先在根目录列出网站页面，找一篇文章，确认同一行能看到它的网址和内容目录下的原稿路径。[查看程序名称和检查命令](README.md#installation)
@@ -36,6 +42,7 @@
 
 ## 链接打不开时
 
+- **提示未检测到建站程序。** 从 1.2.1 版起，弹窗提供[官方安装指南](https://gohugo.io/installation/)和「打开插件设置」入口。如果已经安装，填写可执行文件的完整路径，再点「保存并刷新」。连续自动刷新失败时只弹出一次，已有映射仍可使用。
 - **提示映射更新失败。** 先在笔记库根目录运行[页面列表命令](README.md#installation)。如果终端能列出文章，在插件设置顶部填入建站程序的完整路径，再点「保存并刷新」。从 1.2.0 版起，刷新成功后才会保存新路径。刷新失败时仍可使用原路径和上一次成功建立的映射。
 - **只有某篇文章打不开。** 在页面列表中查找它的网址，确认对应原稿仍在库里。如果设置中把它列为重复网址，给两篇文章分别设置唯一的网址，再刷新。
 - **点到图片、外部网站或自动生成的分类页。** 只有能对应到内容目录下笔记原稿的网址才会打开本地文件。其他链接沿用原来的打开方式。

@@ -1,10 +1,15 @@
-## Hugo Local Links 1.2.0
+## Hugo Local Links 1.2.1
 
-- Search by title, URL or filename to insert a Hugo permalink. Select text first to keep it as the link label.
-- See draft markers and source paths before inserting. Conflicting URLs are excluded.
-- Reuse concurrent refreshes, skip unchanged cache writes and keep the previous settings and map on failure.
-- Handle quoted titles and Windows paths, and leave malformed external links alone.
+If Obsidian cannot find Hugo, a setup dialog now links to the [official installation guide](https://gohugo.io/installation/) and opens the plugin settings. If Hugo is already installed, enter its full executable path and save to refresh the map.
 
-The plugin now appears as **Hugo Local Links**. Existing installations keep the same ID and settings. To upgrade manually, replace `main.js` and `manifest.json` in `.obsidian/plugins/hugo-local-links/` and reload the plugin. Keep `data.json`.
+- Dismiss the dialog once to keep writing. Automatic retries stay quiet until Hugo is available again.
+- Continue opening notes with the last successful map. A failed refresh keeps the saved executable path.
+- See the source path and published URL side by side in the [illustrated guide](https://github.com/Tang-Jay/obsidian-hugo/blob/1.2.1/README.md).
 
-Requires Obsidian Desktop and a local Hugo executable. Tested on macOS with Obsidian Desktop 1.16.2. [中文使用说明](https://github.com/Tang-Jay/obsidian-hugo/blob/1.2.0/README.zh-CN.md)
+Tested on macOS with Obsidian Desktop 1.16.2. All 13 automated tests passed.
+
+### 中文说明
+
+找不到 Hugo 时，可以从弹窗打开安装指南，或直接前往插件设置填写程序路径。连续自动刷新失败只提醒一次，原有路径和网址映射会保留。
+
+[查看中文图解](https://github.com/Tang-Jay/obsidian-hugo/blob/1.2.1/README.zh-CN.md)

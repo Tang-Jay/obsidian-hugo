@@ -4,9 +4,22 @@ Click a Hugo permalink in Obsidian to open the Markdown file behind it. Suppose 
 
 [Download the latest release](https://github.com/Tang-Jay/obsidian-hugo/releases/latest) · [Read in Simplified Chinese](README.zh-CN.md)
 
-| Overview | Before | After |
-| :---: | :---: | :---: |
-| [![The source note, the link in Obsidian and the published page side by side](assets/obsidian-hugo-cover.png)](assets/obsidian-hugo-cover.png) | [![The published URL /cn/2022/06/17/glimpse/ differs from the source path content/cn/2022-06-17-glimpse.md](assets/obsidian-hugo-compare.png)](assets/obsidian-hugo-compare.png) | [![The same permalink opens the Markdown source in Obsidian and the published article in a browser](assets/obsidian-hugo-enabled.png)](assets/obsidian-hugo-enabled.png) |
+<table width="100%">
+  <thead>
+    <tr>
+      <th width="33.33%" align="center">Overview</th>
+      <th width="33.33%" align="center">Before</th>
+      <th width="33.33%" align="center">After</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-cover.png"><img src="assets/obsidian-hugo-cover.png" width="100%" alt="The source note, the link in Obsidian and the published page side by side"></a></td>
+      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-compare.png"><img src="assets/obsidian-hugo-compare.png" width="100%" alt="The published URL /cn/2022/06/17/glimpse/ differs from the source path content/cn/2022-06-17-glimpse.md"></a></td>
+      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-enabled.png"><img src="assets/obsidian-hugo-enabled.png" width="100%" alt="The same permalink opens the Markdown source in Obsidian and the published article in a browser"></a></td>
+    </tr>
+  </tbody>
+</table>
 
 The illustrations use the former name **obsidian-hugo**. Find the plugin in the community directory as [Hugo Local Links](https://community.obsidian.md/plugins/hugo-local-links).
 

@@ -4,9 +4,22 @@
 
 [下载最新版本](https://github.com/Tang-Jay/obsidian-hugo/releases/latest) · [查看英文版](README.md)
 
-| 功能总览 | 启用前 | 启用后 |
-| :---: | :---: | :---: |
-| [![并排展示《初遇本站架构》的本地原稿、正文链接和发布网页](assets/obsidian-hugo-cover.png)](assets/obsidian-hugo-cover.png) | [![《初遇本站架构》的网页地址与库内原稿路径不同](assets/obsidian-hugo-compare.png)](assets/obsidian-hugo-compare.png) | [![同一条链接在笔记库中打开原稿，在浏览器中打开发布网页](assets/obsidian-hugo-enabled.png)](assets/obsidian-hugo-enabled.png) |
+<table width="100%">
+  <thead>
+    <tr>
+      <th width="33.33%" align="center">功能总览</th>
+      <th width="33.33%" align="center">启用前</th>
+      <th width="33.33%" align="center">启用后</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-cover.png"><img src="assets/obsidian-hugo-cover.png" width="100%" alt="并排展示《初遇本站架构》的本地原稿、正文链接和发布网页"></a></td>
+      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-compare.png"><img src="assets/obsidian-hugo-compare.png" width="100%" alt="《初遇本站架构》的网页地址与库内原稿路径不同"></a></td>
+      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-enabled.png"><img src="assets/obsidian-hugo-enabled.png" width="100%" alt="同一条链接在笔记库中打开原稿，在浏览器中打开发布网页"></a></td>
+    </tr>
+  </tbody>
+</table>
 
 图中沿用插件旧名。[在社区插件市场查看当前名称和安装入口](https://community.obsidian.md/plugins/hugo-local-links)。
 

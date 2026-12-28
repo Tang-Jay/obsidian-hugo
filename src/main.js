@@ -1,9 +1,9 @@
 "use strict";
 
-const { Plugin, PluginSettingTab, Setting, Notice, TFile, MarkdownView, addIcon, removeIcon } = require("obsidian");
+const { Plugin, PluginSettingTab, Setting, Notice, TFile, MarkdownView, FuzzySuggestModal, addIcon, removeIcon } = require("obsidian");
 const { execFile } = require("child_process");
 const { existsSync } = require("fs");
-const { buildIndex, resolveRoute } = require("./routes");
+const { buildIndex, resolveRoute, formatLink } = require("./routes");
 
 const ribbonIcon = "hugo-local-links-note";
 const ribbonDrawing = `
@@ -22,9 +22,13 @@ module.exports = class HugoLocalLinks extends Plugin {
     this.hugoPath = this.data.hugoPath || ["/usr/local/bin/hugo", "/opt/homebrew/bin/hugo"].find(existsSync) || "hugo";
     const refreshMapping = () => this.refresh(true);
     this.addCommand({ id: "refresh", name: "刷新网址映射", callback: refreshMapping });
+    this.addCommand({
+      id: "insert-link", name: "插入 Hugo 站内链接",
+      editorCallback: (editor, ctx) => this.insertLink(editor, ctx)
+    });
     addIcon(ribbonIcon, ribbonDrawing);
     this.register(() => removeIcon(ribbonIcon));
-    this.addRibbonIcon(ribbonIcon, "obsidian-hugo · 刷新网址映射", refreshMapping);
+    this.addRibbonIcon(ribbonIcon, "Hugo Local Links · 刷新网址映射", refreshMapping);
     this.addSettingTab(new HugoSettings(this.app, this));
 
     // Covers editor Ctrl/Cmd-click and Obsidian's internal open-link commands.
@@ -74,6 +78,38 @@ module.exports = class HugoLocalLinks extends Plugin {
     return target && this.app.vault.getAbstractFileByPath(target.path) instanceof TFile ? target : null;
   }
 
+  async insertLink(editor, ctx) {
+    const source = ctx.file;
+    const selection = editor.getSelection();
+    const from = editor.getCursor("from");
+    if (/[\r\n]/.test(selection) || editor.listSelections().length !== 1) {
+      new Notice("请选择一处单行文字，或将光标放在要插入链接的位置。");
+      return;
+    }
+    if (!this.data.index?.pages) await (this.refreshing || this.refresh(false));
+    if (this.stopped) return;
+    const pages = (this.data.index?.pages || []).filter((page) => this.resolve(page.href)?.path === page.path);
+    if (!pages.length) {
+      new Notice("没有可插入的文章，请检查 Hugo Local Links 设置并刷新网址映射。");
+      return;
+    }
+    const modal = new LinkPicker(this.app, pages, (page) => {
+      if (this.stopped) return;
+      const cursor = editor.getCursor("from");
+      if (source !== ctx.file || editor.listSelections().length !== 1 || cursor.line !== from.line ||
+          cursor.ch !== from.ch || editor.getSelection() !== selection) {
+        new Notice("原稿或选区已改变，请重新插入链接。");
+        return;
+      }
+      if (this.resolve(page.href)?.path !== page.path) {
+        new Notice("文章路径已改变，请刷新网址映射后重试。");
+        return;
+      }
+      editor.replaceSelection(formatLink(page, selection));
+    });
+    modal.open();
+  }
+
   localLink(target) {
     // Translate common Hugo heading slugs to Obsidian heading text when possible.
     if (!target.fragment) return target.path;
@@ -101,7 +137,7 @@ module.exports = class HugoLocalLinks extends Plugin {
         if (!cm) return;
         const offset = cm.posAtDOM(element);
         const links = this.app.metadataCache.getFileCache(view.file)?.links || [];
-        const link = links.find((l) => l.position.start.offset <= offset && offset <= l.position.end.offset
+        const link = links.find((l) => l.position.start.offset <= offset && offset < l.position.end.offset
           && cm.state.sliceDoc(l.position.start.offset, l.position.end.offset) === l.original);
         if (link) target = this.resolve(link.link);
       });
@@ -113,55 +149,84 @@ module.exports = class HugoLocalLinks extends Plugin {
     const source = this.app.workspace.getActiveViewOfType(MarkdownView)?.file?.path || "";
     this.app.workspace.openLinkText(this.localLink(target), source, newLeaf).catch((error) => {
       console.error("[hugo-local-links] 打开失败", error);
-      new Notice("obsidian-hugo：无法打开对应笔记");
+      new Notice("Hugo Local Links：无法打开对应笔记");
     });
   }
 
-  async refresh(notify) {
-    if (this.stopped) return;
+  listPages(hugoPath) {
+    return new Promise((resolve, reject) => {
+      this.child = execFile(hugoPath, ["list", "all"], {
+        cwd: this.root, timeout: 30000, maxBuffer: 16 * 1024 * 1024,
+        env: { ...process.env, NO_COLOR: "1" }
+      }, (error, stdout, stderr) => {
+        this.child = null;
+        if (error) reject(new Error(stderr.trim() || error.message));
+        else resolve(stdout);
+      });
+    });
+  }
+
+  refresh(notify = false, requestedPath) {
+    if (this.stopped) return Promise.resolve();
+    const pendingEdit = this.timer != null;
+    clearTimeout(this.timer);
+    this.timer = null;
+    this.notifyRefresh ||= notify;
+    if (requestedPath) this.nextPath = requestedPath;
     if (this.refreshing) {
-      this.refreshAgain = true;
-      this.notifyAgain = this.notifyAgain || notify;
+      // Share manual clicks. Edits during a run need one more pass before resolving.
+      this.refreshAgain ||= !notify || pendingEdit || this.nextPath !== this.runningPath;
       return this.refreshing;
     }
-    this.refreshing = (async () => {
-      try {
-        const csv = await new Promise((resolve, reject) => {
-          this.child = execFile(this.hugoPath, ["list", "all"], {
-            cwd: this.root, timeout: 30000, maxBuffer: 16 * 1024 * 1024,
-            env: { ...process.env, NO_COLOR: "1" }
-          }, (error, stdout, stderr) => {
-            this.child = null;
-            if (error) reject(new Error(stderr.trim() || error.message));
-            else resolve(stdout);
-          });
-        });
-        if (this.stopped) return;
-        const index = buildIndex(csv);
-        this.routes = new Map(index.routes);
-        this.origins = new Set(index.origins);
-        this.data = { hugoPath: this.hugoPath, index };
-        await this.saveData(this.data);
-        this.lastError = null;
-        if (notify && !this.stopped) {
-          const detail = index.conflicts.length ? `，跳过 ${index.conflicts.length} 个重复网址（详见插件设置）` : "";
-          new Notice(`obsidian-hugo：已更新 ${this.routes.size} 个网址${detail}`);
+    this.nextPath ||= this.hugoPath;
+    this.refreshing = this.runRefresh();
+    return this.refreshing;
+  }
+
+  async runRefresh() {
+    const previousError = this.lastError;
+    try {
+      do {
+        this.refreshAgain = false;
+        const hugoPath = this.runningPath = this.nextPath;
+        try {
+          const csv = await this.listPages(hugoPath);
+          if (this.stopped || this.refreshAgain) continue;
+          const index = buildIndex(csv);
+          const { updatedAt, ...previous } = this.data.index || {};
+          if (hugoPath !== this.data.hugoPath || JSON.stringify(previous) !== JSON.stringify(index)) {
+            index.updatedAt = new Date().toISOString();
+            const next = { ...this.data, hugoPath, index };
+            await this.saveData(next);
+            if (this.stopped) return;
+            this.data = next;
+            this.hugoPath = hugoPath;
+            this.routes = new Map(index.routes);
+            this.origins = new Set(index.origins);
+          }
+          this.lastChecked = new Date();
+          this.lastError = null;
+        } catch (error) {
+          if (this.stopped) return;
+          this.lastError = error.message || String(error);
+          if (!this.refreshAgain && (this.notifyRefresh || previousError !== this.lastError)) {
+            console.error("[hugo-local-links] 映射更新失败", error);
+          }
         }
-      } catch (error) {
-        if (this.stopped) return;
-        this.lastError = error.message;
-        console.error("[hugo-local-links] 映射更新失败", error);
-        new Notice("obsidian-hugo：映射更新失败，保留上次结果。请在插件设置中检查 Hugo 路径。", 8000);
+      } while (this.refreshAgain && !this.stopped);
+      if (this.stopped) return;
+      if (this.lastError) {
+        if (this.notifyRefresh || previousError !== this.lastError) {
+          new Notice("Hugo Local Links：刷新失败，已保留原设置和映射。请在插件设置中查看原因。", 8000);
+        }
+      } else if (this.notifyRefresh) {
+        const count = this.data.index.conflicts.length;
+        const detail = count ? `，跳过 ${count} 个重复网址（详见插件设置）` : "";
+        new Notice(`Hugo Local Links：已核对 ${this.routes.size} 个网址${detail}`);
       }
-    })();
-    try { await this.refreshing; }
-    finally {
-      this.refreshing = null;
-      if (this.refreshAgain && !this.stopped) {
-        const again = this.notifyAgain;
-        this.refreshAgain = this.notifyAgain = false;
-        return this.refresh(again);
-      }
+    } finally {
+      this.nextPath = this.runningPath = this.refreshing = null;
+      this.notifyRefresh = false;
     }
   }
 
@@ -172,25 +237,44 @@ module.exports = class HugoLocalLinks extends Plugin {
   }
 };
 
+class LinkPicker extends FuzzySuggestModal {
+  constructor(app, pages, insert) {
+    super(app);
+    this.pages = pages;
+    this.insert = insert;
+    this.setPlaceholder("搜索文章标题、网址或原稿文件名");
+  }
+  getItems() { return this.pages; }
+  getItemText(page) { return [page.title, page.href, page.path].join(" "); }
+  renderSuggestion({ item }, el) {
+    el.createDiv({ text: (item.draft ? "〔草稿〕" : "") + item.title });
+    el.createDiv({ cls: "suggestion-note", text: item.href + " · " + item.path });
+  }
+  onChooseItem(page) { this.insert(page); }
+}
+
 class HugoSettings extends PluginSettingTab {
   constructor(app, plugin) { super(app, plugin); this.plugin = plugin; }
   display() {
     const p = this.plugin, el = this.containerEl;
     el.empty();
-    el.createEl("p", { text: "在阅读视图点击 Hugo 链接可打开本地笔记；编辑时使用 Cmd/Ctrl + 点击。支持站内路径和本站完整网址。" });
-    new Setting(el).setName("Hugo 程序路径").setDesc("此电脑上的 Hugo 可执行文件；使用 list all 获取网址，不发布网站。")
-      .addText((text) => text.setValue(p.hugoPath).onChange(async (value) => {
-        p.hugoPath = value.trim() || "hugo";
-        p.data.hugoPath = p.hugoPath;
-        await p.saveData(p.data);
+    el.createEl("p", { text: "在命令面板中搜索「插入 Hugo 站内链接」。选中文本后插入可保留链接文字。阅读时直接点击，编辑时按住 Cmd 或 Ctrl 点击即可打开原稿。" });
+    let path = p.hugoPath;
+    let input;
+    new Setting(el).setName("Hugo 程序路径").setDesc("填入可执行文件路径，点击「保存并刷新」。成功后才会保存新路径。")
+      .addText((text) => {
+        input = text;
+        text.setValue(path).onChange((value) => { path = value.trim() || "hugo"; });
+      });
+    new Setting(el).setName("网址映射").setDesc(`已索引 ${p.routes.size} 个网址。启动或修改文章、网站配置后自动刷新。`)
+      .addButton((button) => button.setButtonText("保存并刷新").onClick(async () => {
+        button.setDisabled(true).setButtonText("正在检查…");
+        input.setDisabled(true);
+        await p.refresh(true, path);
+        if (!p.stopped) this.display();
       }));
-    new Setting(el).setName("网址映射").setDesc(`已索引 ${p.routes.size} 个网址。启动、修改文章或网站配置后自动刷新。`)
-      .addButton((button) => button.setButtonText("立即刷新").onClick(async () => {
-        button.setDisabled(true);
-        await p.refresh(true);
-        this.display();
-      }));
-    if (p.data.index?.updatedAt) el.createEl("p", { text: "最近更新：" + new Date(p.data.index.updatedAt).toLocaleString() });
+    if (p.lastChecked) el.createEl("p", { text: "最近核对时间为 " + p.lastChecked.toLocaleString() });
+    else if (p.data.index?.updatedAt) el.createEl("p", { text: "上次保存映射的时间为 " + new Date(p.data.index.updatedAt).toLocaleString() });
     const conflicts = p.data.index?.conflicts || [];
     if (conflicts.length) {
       el.createEl("p", { text: "多篇笔记共用以下网址，已跳过本地跳转：" });
@@ -198,6 +282,6 @@ class HugoSettings extends PluginSettingTab {
       for (const url of conflicts) list.createEl("li", { text: url });
     }
     if (p.lastError) el.createEl("p", { text: "更新失败：" + p.lastError });
-    el.createEl("p", { text: "插件只处理本地打开操作。悬停预览、反向链接及无源笔记的分类页面不在支持范围内。" });
+    el.createEl("p", { text: "悬停预览、反向链接及无源笔记的分类页暂不支持。本地能打开的文章可能还没有发布。" });
   }
 }

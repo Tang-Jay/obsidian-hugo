@@ -17,6 +17,7 @@ jobs:
       - run: |
           test "$(node -p 'require("./manifest.json").version')" = "$GITHUB_REF_NAME"
           npm ci
+          npm test
           npm run build
           node --check main.js
       - uses: actions/attest@v4

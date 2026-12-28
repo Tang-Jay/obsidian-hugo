@@ -1,9 +1,9 @@
 {
   "id": "hugo-local-links",
-  "name": "obsidian-hugo",
-  "version": "1.1.1",
+  "name": "Hugo Local Links",
+  "version": "1.2.0",
   "minAppVersion": "1.5.0",
-  "description": "将 Hugo 站内网址映射到本库 Markdown 笔记，保留原始发布链接。",
+  "description": "Insert Hugo permalinks by title and open linked Markdown files locally without changing published URLs.",
   "author": "Tan Jay",
   "isDesktopOnly": true
 }

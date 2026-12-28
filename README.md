@@ -1,23 +1,53 @@
-# obsidian-hugo
+# Hugo Local Links
 
-[Read in Simplified Chinese](README.zh-CN.md)
+Click a Hugo permalink in Obsidian to open the Markdown file behind it. Suppose your travel journal links to `/trips/chengdu/`, but the source is `content/travel/weekend.md`. If Hugo lists them as the same page, clicking the link opens that file. The published article keeps its original URL.
 
-Open a published Hugo link in Obsidian and jump to the Markdown note behind it. Your article keeps the same URL when you publish it.
+[Download the latest release](https://github.com/Tang-Jay/obsidian-hugo/releases/latest) · [Read in Simplified Chinese](README.zh-CN.md)
 
 ## Installation
 
-1. Install Hugo and open the Hugo project root as an Obsidian desktop vault. The plugin expects Markdown sources under `content/`. Run `hugo list all` in the project root to check that Hugo can list your pages.
-2. Download `main.js` and `manifest.json` from the [latest release](https://github.com/Tang-Jay/obsidian-hugo/releases/latest). Place both files in `.obsidian/plugins/hugo-local-links/` inside this vault.
-3. Reload Obsidian and enable the plugin under **Community plugins**. It requires Obsidian 1.5.0 or later. If the map fails to refresh, enter the full path to your Hugo executable in the plugin settings. The plugin interface is in Chinese.
+1. Install Hugo and open your **Hugo project root** as a vault in Obsidian Desktop 1.5.0 or later. Run `hugo list all` from that directory. For an article you want to open, check that the same row contains its permalink and a Markdown path under `content/`.
+2. In the vault, create `.obsidian/plugins/hugo-local-links/`. Download [main.js](https://github.com/Tang-Jay/obsidian-hugo/releases/latest/download/main.js) and [manifest.json](https://github.com/Tang-Jay/obsidian-hugo/releases/latest/download/manifest.json) into that folder. Keep this folder name when upgrading from **obsidian-hugo**.
+3. Reload Obsidian and enable **Hugo Local Links** under **Settings → Community plugins**. The plugin builds its first URL map on startup. Its settings and notices are in Chinese.
 
-## Open a link
+To update an existing installation, replace the same two files and reload the plugin. Keep `data.json` to retain your Hugo executable path and cached map.
 
-Click a site link in Reading view, or Cmd-click (macOS) or Ctrl-click (Windows/Linux) in Live Preview. Root-relative paths and full URLs from the Hugo site both work. A URL must map to a Markdown source file in this vault. Duplicate URLs are skipped and listed in the plugin settings.
+## Open a linked article
 
-<img src="assets/ribbon.svg" width="28" alt="Note with chain links">
+| Where you are | What to do |
+| --- | --- |
+| Reading view | Click the article link to open its source. |
+| Live Preview | Hold Command on macOS or Ctrl on Windows/Linux and click the link to open its source in a new tab. |
+| Either view, with a mouse | Middle-click the link to open its source in a new tab. |
 
-Click the note-and-chain icon in the left ribbon to refresh immediately. A notice shows how many URLs were indexed. The map also refreshes at startup and after edits under the content directory. The plugin runs Hugo locally and caches the map in its settings. If Hugo fails, the previous map stays available.
+Both root-relative paths and full URLs on your Hugo site work. Opening a link leaves your Markdown unchanged. The plugin never publishes the site.
+
+## Insert a link
+
+In version 1.2.0 or later, place the cursor in your article or select a single line of link text. Open the command palette, search for `Hugo Local Links` and choose the insert command in the editor. Search by title, URL or source filename. Check the URL under the title and press Enter, or press Escape to cancel.
+
+For example, choosing *Weekend in Chengdu* inserts `[Weekend in Chengdu](/trips/chengdu/)`. Select *last weekend* first to use those words as the label instead. Undo works as usual. Drafts are marked and conflicting URLs are omitted. Check publication status separately.
+
+## Refresh the map
+
+<img src="assets/ribbon.svg" width="28" alt="Folded note with a chain link">
+
+Click this icon in the left ribbon to refresh immediately. The notice shows how many URLs were indexed. The map also refreshes when the plugin starts and after Obsidian detects changes to articles or Hugo configuration. In the plugin settings you can see the most recent refresh time and any conflicting URLs.
+
+## If a link does not open
+
+- **Refresh fails.** Run `hugo list all` from the vault root. If it succeeds in your terminal, enter the full path to the Hugo executable in the plugin’s path field and press the button below it. Version 1.2.0 saves the path after a successful refresh. If the refresh fails, the previous path and map remain available.
+- **Only one URL fails.** Find that permalink in the command output and confirm its source file exists in the vault. If two files share the URL, give them distinct permalinks and refresh. The plugin lists those conflicts in its settings and skips them until resolved.
+- **A link points to an image, an external site, or a generated category page.** Local navigation applies to URLs with a matching Markdown source under `content/`. Other links keep their usual behavior.
+
+## Local access and privacy
+
+Use this desktop plugin only in a trusted Hugo project. It runs the configured Hugo executable on your computer with `hugo list all` in the vault root. Hugo may read project files and use its own configuration, modules and caches outside the vault. Projects that rely on remote modules may require network access through Hugo.
+
+The plugin stores the executable path, local file paths, titles, draft flags and URLs in its local `data.json`. It makes no network requests of its own, sends no analytics and requires no account or payment. Only choosing an article in the insert command edits your note.
+
+Released under the [MIT license](LICENSE).
 
 ## Development
 
-With Node.js 22 and npm installed, run `npm ci`, then `npm run build`. The output file bundles the route parser. To test in Obsidian, use the two files listed in [Installation](#installation).
+With Node.js 22 and npm, run `npm ci`, `npm test` and `npm run build`. To test the build, copy the generated `main.js` and the repository’s `manifest.json` into the folder in [Installation](#installation), then reload the plugin.

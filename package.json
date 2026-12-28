@@ -1,0 +1,11 @@
+{
+  "name": "hugo-local-links",
+  "version": "1.1.0",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --platform=node --format=cjs --target=es2018 --external:obsidian --outfile=main.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

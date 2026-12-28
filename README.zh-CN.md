@@ -1,35 +1,41 @@
 # 从站内链接打开本地原稿
 
-写游记时，你引用的是成都那篇文章的网址，原稿却叫《周末随笔》。只要网站把这个网址分配给了这篇原稿，在笔记里点击链接就能打开《周末随笔》。发布游记时，读者点到的仍是原来的网页。
+读者点击《初遇本站架构》的链接，打开网页。你在笔记库里点击**同一个链接**，打开原稿。
 
-[下载最新版本](https://github.com/Tang-Jay/obsidian-hugo/releases/latest) · [查看英文版](README.md)
+[从插件市场安装](https://community.obsidian.md/plugins/hugo-local-links) · [下载最新版本](https://github.com/Tang-Jay/obsidian-hugo/releases/latest) · [查看英文版](README.md)
 
 <table width="100%">
   <thead>
     <tr>
-      <th width="33.33%" align="center">功能总览</th>
-      <th width="33.33%" align="center">启用前</th>
-      <th width="33.33%" align="center">启用后</th>
+      <th width="33.33%" align="center">同一篇文章</th>
+      <th width="33.33%" align="center">两种地址</th>
+      <th width="33.33%" align="center">一个链接</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-cover.png"><img src="assets/obsidian-hugo-cover.png" width="100%" alt="并排展示《初遇本站架构》的本地原稿、正文链接和发布网页"></a></td>
-      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-compare.png"><img src="assets/obsidian-hugo-compare.png" width="100%" alt="《初遇本站架构》的网页地址与库内原稿路径不同"></a></td>
-      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-enabled.png"><img src="assets/obsidian-hugo-enabled.png" width="100%" alt="同一条链接在笔记库中打开原稿，在浏览器中打开发布网页"></a></td>
+      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-cover.png"><img src="assets/obsidian-hugo-cover.png" width="100%" alt="《初遇本站架构》的原稿、正文链接和发布网页"></a></td>
+      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-compare.png"><img src="assets/obsidian-hugo-compare.png" width="100%" alt="启用前，网页地址和本地原稿路径不同"></a></td>
+      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-enabled.png"><img src="assets/obsidian-hugo-enabled.png" width="100%" alt="启用后，笔记里的网页链接可以直接打开《初遇本站架构》的原稿"></a></td>
     </tr>
   </tbody>
 </table>
 
-图中沿用插件旧名。[在社区插件市场查看当前名称和安装入口](https://community.obsidian.md/plugins/hugo-local-links)。
+**启用前**，网页地址和本地路径写法不同。**启用后**，正文只需写网页地址，原稿不用改名或移动。
+
+*点击图片可放大。图中沿用旧名，[查看当前插件名](manifest.json)。*
 
 ## 安装与更新
 
-1. 在电脑上安装建站程序，把**网站项目的根目录**作为笔记库打开。插件支持 1.5.0 及以上的桌面版。先在根目录列出网站页面，找一篇文章，确认同一行能看到它的网址和内容目录下的原稿路径。[查看程序名称和检查命令](README.md#installation)
-2. 在库里建立插件目录，把[插件主程序](https://github.com/Tang-Jay/obsidian-hugo/releases/latest/download/main.js)和[插件清单](https://github.com/Tang-Jay/obsidian-hugo/releases/latest/download/manifest.json)下载到同一目录。目录名沿用插件最初的标识符。[查看安装路径](README.md#installation)
-3. 重新载入笔记应用，在「设置 → 第三方插件」中启用该插件。首次启用时会自动建立网址映射。[核对插件显示名](manifest.json)
+1. [安装建站程序](https://gohugo.io/installation/)，将**网站项目根目录**作为笔记库打开。插件需要桌面版笔记应用 1.5.0 或更高版本。
+2. 在根目录运行[页面列表命令](README.md#installation)，确认同一行能看到文章的网址和原稿路径。
+3. 从[社区插件市场](https://community.obsidian.md/plugins/hugo-local-links)安装并启用插件。首次启用时，插件会自动建立网址映射。
 
-已有安装时，替换主程序和清单，再重载插件即可。保留目录里的设置文件，就能沿用原来的程序路径和网址映射。
+### 手动安装与更新
+
+在笔记库中创建[插件目录](README.md#manual-installation-and-updates)，将[插件主程序](https://github.com/Tang-Jay/obsidian-hugo/releases/latest/download/main.js)和[插件清单](https://github.com/Tang-Jay/obsidian-hugo/releases/latest/download/manifest.json)放入该目录。重新载入笔记应用，在「设置 → 第三方插件」中启用插件。
+
+更新时，只需替换这两个文件并重新加载插件。保留原目录名和设置文件，就能沿用程序路径和网址映射。
 
 ## 打开文章
 
@@ -39,13 +45,19 @@
 | 实时预览 | 苹果电脑按住 ⌘ 键，其他桌面系统按住控制键，再点击链接，在新标签页打开原稿。 |
 | 两种视图 | 使用鼠标时，也可以用中键点击链接，在新标签页打开原稿。 |
 
-以斜杠开头的站内路径和本站完整网址都能跳转。插件在本机查找并打开原稿，笔记里的链接会保留原样。
+以斜杠开头的站内路径和本站完整网址都能跳转。打开链接时，插件只在本机查找原稿，不改写正文，也不发布网站。
 
 ## 插入站内链接
 
-从 1.2.0 版起，写文章时把光标放在要插入链接的地方，打开命令面板，搜索「站内链接」，选择插入命令。输入文章标题、网址或原稿文件名，核对标题下方的网址后按回车。按退出键可取消。
+从 1.2.0 版起，可以按标题搜索文章并插入站内链接。
 
-例如，选中《成都周末游》这篇文章，链接文字默认用「成都周末游」。如果想写「上周末」，先在正文中选中这三个字，再执行命令。插入后可以正常撤销。列表会标出草稿，跳过有冲突的网址。文章是否已发布还需另行核对。
+1. 把光标放在要插入链接的位置，或在同一行内选中要用作链接的文字。
+2. 打开命令面板，搜索「站内链接」，选择插入命令。输入文章标题、网址或原稿文件名。
+3. 核对标题下方的网址，按回车插入，按退出键取消。插入后可以撤销。
+
+例如，先选中「此篇日志」，再选择《初遇本站架构》，读者看到的链接文字就是「此篇日志」。如果没有选中文字，链接会显示「初遇本站架构」。
+
+列表会标出草稿，跳过有冲突的网址。能找到本地原稿，并不代表文章已经发布。
 
 ## 刷新网址映射
 

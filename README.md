@@ -1,35 +1,41 @@
 # Hugo Local Links
 
-Click a Hugo permalink in Obsidian to open the Markdown file behind it. Suppose your travel journal links to `/trips/chengdu/`, but the source is `content/travel/weekend.md`. If Hugo lists them as the same page, clicking the link opens that file. The published article keeps its original URL.
+Click a Hugo link in Obsidian to edit the original Markdown file. On your site, **the same link** opens the published page.
 
-[Download the latest release](https://github.com/Tang-Jay/obsidian-hugo/releases/latest) · [Read in Simplified Chinese](README.zh-CN.md)
+[Install](https://community.obsidian.md/plugins/hugo-local-links) · [Releases](https://github.com/Tang-Jay/obsidian-hugo/releases/latest) · [Read in Simplified Chinese](README.zh-CN.md)
 
 <table width="100%">
   <thead>
     <tr>
-      <th width="33.33%" align="center">Overview</th>
-      <th width="33.33%" align="center">Before</th>
-      <th width="33.33%" align="center">After</th>
+      <th width="33.33%" align="center">One article</th>
+      <th width="33.33%" align="center">Two paths</th>
+      <th width="33.33%" align="center">One link</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-cover.png"><img src="assets/obsidian-hugo-cover.png" width="100%" alt="The source note, the link in Obsidian and the published page side by side"></a></td>
-      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-compare.png"><img src="assets/obsidian-hugo-compare.png" width="100%" alt="The published URL /cn/2022/06/17/glimpse/ differs from the source path content/cn/2022-06-17-glimpse.md"></a></td>
-      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-enabled.png"><img src="assets/obsidian-hugo-enabled.png" width="100%" alt="The same permalink opens the Markdown source in Obsidian and the published article in a browser"></a></td>
+      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-cover.png"><img src="assets/obsidian-hugo-cover.png" width="100%" alt="The source file, the link in the note and the published article side by side"></a></td>
+      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-compare.png"><img src="assets/obsidian-hugo-compare.png" width="100%" alt="Before enabling the plugin, the Hugo URL and the local Markdown path differ"></a></td>
+      <td width="33.33%" align="center" valign="top"><a href="assets/obsidian-hugo-enabled.png"><img src="assets/obsidian-hugo-enabled.png" width="100%" alt="With the plugin, the published URL opens the source note in Obsidian"></a></td>
     </tr>
   </tbody>
 </table>
 
-The illustrations use the former name **obsidian-hugo**. Find the plugin in the community directory as [Hugo Local Links](https://community.obsidian.md/plugins/hugo-local-links).
+Hugo publishes `content/cn/2022-06-17-glimpse.md` at `/cn/2022/06/17/glimpse/`. The plugin follows that URL back to the file without renaming or moving it.
+
+*Click an image to enlarge it. The illustrations use the plugin’s former name, obsidian-hugo.*
 
 ## Installation
 
-1. Install Hugo and open your **Hugo project root** as a vault in Obsidian Desktop 1.5.0 or later. Run `hugo list all` from that directory. For an article you want to open, check that the same row contains its permalink and a Markdown path under `content/`.
-2. In the vault, create `.obsidian/plugins/hugo-local-links/`. Download [main.js](https://github.com/Tang-Jay/obsidian-hugo/releases/latest/download/main.js) and [manifest.json](https://github.com/Tang-Jay/obsidian-hugo/releases/latest/download/manifest.json) into that folder. Keep this folder name when upgrading from **obsidian-hugo**.
-3. Reload Obsidian and enable **Hugo Local Links** under **Settings → Community plugins**. The plugin builds its first URL map on startup. Its settings and notices are in Chinese.
+1. Install [Hugo](https://gohugo.io/installation/) and open your **Hugo project root** as a vault in Obsidian Desktop 1.5.0 or later.
+2. Run `hugo list all` in that directory. Find an article and check that its row includes a permalink and a Markdown path under `content/`.
+3. Open [Hugo Local Links](https://community.obsidian.md/plugins/hugo-local-links) in the community directory, then install and enable it. The plugin builds its first URL map automatically. The settings and notices are in Chinese.
 
-To update an existing installation, replace the same two files and reload the plugin. Keep `data.json` to retain your Hugo executable path and cached map.
+### Manual installation and updates
+
+Create `.obsidian/plugins/hugo-local-links/` in your vault and download [main.js](https://github.com/Tang-Jay/obsidian-hugo/releases/latest/download/main.js) and [manifest.json](https://github.com/Tang-Jay/obsidian-hugo/releases/latest/download/manifest.json) into it. Reload Obsidian and enable **Hugo Local Links** in **Settings → Community plugins**.
+
+To update, replace just those two files and reload the plugin. Keep the folder name and `data.json` to preserve your Hugo path and cached map.
 
 ## Open a linked article
 
@@ -43,9 +49,15 @@ Both root-relative paths and full URLs on your Hugo site work. Opening a link le
 
 ## Insert a link
 
-In version 1.2.0 or later, place the cursor in your article or select a single line of link text. Open the command palette, search for `Hugo Local Links` and choose the insert command in the editor. Search by title, URL or source filename. Check the URL under the title and press Enter, or press Escape to cancel.
+Since version 1.2.0, you can find an article by title and insert its Hugo URL directly in the editor.
 
-For example, choosing *Weekend in Chengdu* inserts `[Weekend in Chengdu](/trips/chengdu/)`. Select *last weekend* first to use those words as the label instead. Undo works as usual. Drafts are marked and conflicting URLs are omitted. Check publication status separately.
+1. Place the cursor where the link should go, or select text on a single line to use as the label.
+2. Open the command palette, search for `Hugo Local Links` and choose the insert command. Search by article title, URL or filename.
+3. Check the path below the title. Press Enter to insert the link or Escape to cancel. You can undo the insertion as usual.
+
+For example, select *this article* and choose the page shown in the illustrations. The command inserts `[this article](/cn/2022/06/17/glimpse/)`. With no selection, the article title becomes the label.
+
+The picker marks drafts and omits conflicting URLs. Finding an article locally does not mean it has been published.
 
 ## Refresh the map
 

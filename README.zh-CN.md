@@ -1,4 +1,4 @@
-# Hugo 本地链接
+# obsidian-hugo
 
 [查看英文版](README.md)
 
@@ -7,8 +7,8 @@
 ## 安装
 
 1. 安装 Hugo，把网站项目根目录作为桌面版 Obsidian 笔记库打开。插件从项目的内容目录查找 Markdown 原稿。[核对目录和检查命令](README.md#installation)
-2. 从[最新版本](https://github.com/Tang-Jay/hugo-local-links/releases/latest)下载插件主程序和清单，将两份文件放入当前库的插件目录。[核对文件名和安装路径](README.md#installation)
-3. 重载 Obsidian，在「第三方插件」中启用「Hugo 本地链接」。最低支持版本为 1.5.0。如果刷新失败，在插件设置的「Hugo 程序路径」中填写可执行文件的完整路径。
+2. 从[最新版本](https://github.com/Tang-Jay/obsidian-hugo/releases/latest)下载插件主程序和清单，将两份文件放入当前库的插件目录。[核对文件名和安装路径](README.md#installation)
+3. 重载 Obsidian，在「第三方插件」中启用「obsidian-hugo」。最低支持版本为 1.5.0。如果刷新失败，在插件设置的「Hugo 程序路径」中填写可执行文件的完整路径。
 
 ## 打开原稿
 

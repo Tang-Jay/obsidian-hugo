@@ -1,4 +1,4 @@
-# Hugo Local Links
+# obsidian-hugo
 
 [Read in Simplified Chinese](README.zh-CN.md)
 
@@ -7,7 +7,7 @@ Open a published Hugo link in Obsidian and jump to the Markdown note behind it. 
 ## Installation
 
 1. Install Hugo and open the Hugo project root as an Obsidian desktop vault. The plugin expects Markdown sources under `content/`. Run `hugo list all` in the project root to check that Hugo can list your pages.
-2. Download `main.js` and `manifest.json` from the [latest release](https://github.com/Tang-Jay/hugo-local-links/releases/latest). Place both files in `.obsidian/plugins/hugo-local-links/` inside this vault.
+2. Download `main.js` and `manifest.json` from the [latest release](https://github.com/Tang-Jay/obsidian-hugo/releases/latest). Place both files in `.obsidian/plugins/hugo-local-links/` inside this vault.
 3. Reload Obsidian and enable the plugin under **Community plugins**. It requires Obsidian 1.5.0 or later. If the map fails to refresh, enter the full path to your Hugo executable in the plugin settings. The plugin interface is in Chinese.
 
 ## Open a link

@@ -24,7 +24,7 @@ module.exports = class HugoLocalLinks extends Plugin {
     this.addCommand({ id: "refresh", name: "刷新网址映射", callback: refreshMapping });
     addIcon(ribbonIcon, ribbonDrawing);
     this.register(() => removeIcon(ribbonIcon));
-    this.addRibbonIcon(ribbonIcon, "Hugo 本地链接 · 刷新网址映射", refreshMapping);
+    this.addRibbonIcon(ribbonIcon, "obsidian-hugo · 刷新网址映射", refreshMapping);
     this.addSettingTab(new HugoSettings(this.app, this));
 
     // Covers editor Ctrl/Cmd-click and Obsidian's internal open-link commands.
@@ -113,7 +113,7 @@ module.exports = class HugoLocalLinks extends Plugin {
     const source = this.app.workspace.getActiveViewOfType(MarkdownView)?.file?.path || "";
     this.app.workspace.openLinkText(this.localLink(target), source, newLeaf).catch((error) => {
       console.error("[hugo-local-links] 打开失败", error);
-      new Notice("Hugo 本地链接：无法打开对应笔记");
+      new Notice("obsidian-hugo：无法打开对应笔记");
     });
   }
 
@@ -145,13 +145,13 @@ module.exports = class HugoLocalLinks extends Plugin {
         this.lastError = null;
         if (notify && !this.stopped) {
           const detail = index.conflicts.length ? `，跳过 ${index.conflicts.length} 个重复网址（详见插件设置）` : "";
-          new Notice(`Hugo 本地链接：已更新 ${this.routes.size} 个网址${detail}`);
+          new Notice(`obsidian-hugo：已更新 ${this.routes.size} 个网址${detail}`);
         }
       } catch (error) {
         if (this.stopped) return;
         this.lastError = error.message;
         console.error("[hugo-local-links] 映射更新失败", error);
-        new Notice("Hugo 本地链接：映射更新失败，保留上次结果。请在插件设置中检查 Hugo 路径。", 8000);
+        new Notice("obsidian-hugo：映射更新失败，保留上次结果。请在插件设置中检查 Hugo 路径。", 8000);
       }
     })();
     try { await this.refreshing; }

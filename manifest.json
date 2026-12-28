@@ -1,7 +1,7 @@
 {
   "id": "hugo-local-links",
-  "name": "Hugo 本地链接",
-  "version": "1.1.0",
+  "name": "obsidian-hugo",
+  "version": "1.1.1",
   "minAppVersion": "1.5.0",
   "description": "将 Hugo 站内网址映射到本库 Markdown 笔记，保留原始发布链接。",
   "author": "Tan Jay",

@@ -1,3 +1,3 @@
-Hugo 本地链接现在提供侧栏链环图标，点击即可刷新网址映射。网址解析已打包进主程序。
+插件在 Obsidian 中的显示名已更新为 **obsidian-hugo**。原有安装可沿用原目录和设置。
 
-Download both `main.js` and `manifest.json` into your vault’s `.obsidian/plugins/hugo-local-links/` directory. Reload Obsidian and enable the plugin.
+Replace `main.js` and `manifest.json` in `.obsidian/plugins/hugo-local-links/` and reload the plugin.
